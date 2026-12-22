@@ -25,6 +25,11 @@ npm run build    # static files in dist/
 
 © OpenStreetMap contributors (ODbL). Data source: LGL, www.lgl-bw.de, and Stadt Heilbronn, dl-de/by-2-0, simplified.
 
+## Skills for Claude Code
+
+`.claude/settings.json` enables [mattpocock/skills](https://github.com/mattpocock/skills), [taste-skill](https://github.com/Leonxlnx/taste-skill) and
+[ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) for this project. [stop-slop](https://github.com/hardikpandya/stop-slop) is copied into `.claude/skills/`.
+
 ## Deploying
 
 Every push to `main` builds and publishes to GitHub Pages. Once, in the repository settings: Pages → Source → GitHub Actions.
