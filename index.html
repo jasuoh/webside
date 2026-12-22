@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="morning">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jakob Wosylus</title>
+  <meta name="description" content="Student at 42 Heilbronn. Projects in Python, C and Go, shown on a 3D model of the city.">
+  <meta property="og:title" content="Jakob Wosylus">
+  <meta property="og:description" content="Student at 42 Heilbronn. Projects in Python, C and Go, shown on a 3D model of the city.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jasuoh.github.io/webside/">
+  <meta property="og:image" content="https://jasuoh.github.io/webside/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#e1e6e8">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <canvas id="city" aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <canvas id="air" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a href="#top">Jakob Wosylus</a>
+    <nav aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="https://github.com/jasuoh">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="chapter hero" data-theme="morning" data-stage="hero">
+      <div class="panel">
+        <h1>Jakob Wosylus</h1>
+        <p class="lead">I study at 42 Heilbronn and write Python, C and some Go. Most of my projects are about things finding their way: people through a hot city, drones through a network, ghosts through a maze.</p>
+        <p class="aside">This is Heilbronn on 15 July, built from open survey data. Scroll and the day goes by.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="projects" data-theme="day" data-stage="shade">
+      <div class="panel">
+        <h2>The cooler way across town</h2>
+        <p>At three on a July afternoon, the shortest walk from the station to Marktplatz is mostly in the sun. For the Green City Hackathon I built a pipeline that works out how much of every path in Heilbronn lies in shade, hour by hour, and finds the walk worth the detour.</p>
+        <table class="routes">
+          <thead><tr><th scope="col">Route</th><th scope="col">Length</th><th scope="col">In shade</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><i class="key short"></i>Shortest</th><td>903 m</td><td>35 %</td></tr>
+            <tr><th scope="row"><i class="key shady"></i>Shadiest</th><td>1,058 m</td><td>67 %</td></tr>
+          </tbody>
+        </table>
+        <p class="meta">Python, OpenStreetMap, state 3D building models. October 2026.</p>
+        <p class="links"><a href="https://github.com/jasuoh/test_maps">Code and method</a></p>
+      </div>
+    </section>
+
+    <section class="chapter" data-theme="evening" data-stage="flyin">
+      <div class="panel">
+        <h2>Sixty drones, forty-three turns</h2>
+        <p>In Fly-In, a fleet has to cross a network where every stop and every link only fits a few drones at once. My planner searches through space and time and reserves each drone's path before anyone takes off. On all ten maps of the 42 subject it needs the fewest turns possible.</p>
+        <p>The flight above the roofs is its recorded output for a 9 × 6 grid from my own test set. Orange rings take two turns to enter.</p>
+        <p class="meta">Python, space-time A*, Pygame. 42 project.</p>
+        <p class="links">
+          <a href="https://github.com/jasuoh/42-flyin-bonus">Planner</a>
+          <a href="https://github.com/jasuoh/42-fly-in">First version</a>
+          <a href="https://github.com/jasuoh/fly-in-tester-and-visual-adapter">Tester for other students</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter" data-theme="night" data-stage="pacman">
+      <div class="panel">
+        <h2>Pac-Man takes the old town</h2>
+        <p>A team project at 42: a full Pac-Man with ten levels, generated mazes and a high-score table. The ghosts find you with a breadth-first search. When they are scared, they run to whatever is farthest on foot, not in a straight line.</p>
+        <p>Here the same rules run live on the streets around Marktplatz.</p>
+        <p class="meta">Python, Pygame. The repository is private.</p>
+      </div>
+    </section>
+
+    <div class="work" data-theme="night" data-stage="work">
+      <article class="project">
+        <div class="text">
+          <h2>ExamShell</h2>
+          <p>A practice version of the 42 exams that runs in the terminal. It draws an exercise, grades your solution as strictly as the real exam and only lets you move on at 100 %. It covers C for Rank 02 and Python for Ranks 03 to 05, with step-by-step guides for when you are stuck.</p>
+          <p class="meta">Python, C. Open source, MIT.</p>
+          <p class="links"><a href="https://github.com/jasuoh/42-exam-tester">Try it</a></p>
+        </div>
+        <img class="shot" src="./examshell.svg" width="1238" height="880" loading="lazy" alt="The progress screen of ExamShell: every C exercise of Rank 02 by level, marked as passed, failed or never tried">
+      </article>
+
+      <article class="project">
+        <div class="text">
+          <h2>Codexion</h2>
+          <p>The dining philosophers with programmers: everyone needs two USB dongles to compile, there is one between each pair, and whoever waits too long burns out. Each coder is a thread, and nobody may starve, deadlock or read shared data unprotected.</p>
+          <p class="meta">C, POSIX threads. 42 project.</p>
+          <p class="links">
+            <a href="https://github.com/jasuoh/42-codexion">Code</a>
+            <a href="https://github.com/jasuoh/codexion-thread-lab">Guide and 96 tests for other students</a>
+          </p>
+        </div>
+        <figure class="gantt">
+          <div class="switch" role="group" aria-label="Choose a recorded run">
+            <button type="button" data-run="edf_5_800_200_100_100_3_0" aria-pressed="true">5 coders, 800 ms patience</button>
+            <button type="button" data-run="edf_4_310_200_100_100_5_0" aria-pressed="false">4 coders, 310 ms patience</button>
+          </div>
+          <div id="gantt"></div>
+          <figcaption id="gantt-caption" aria-live="polite"></figcaption>
+        </figure>
+      </article>
+
+      <article class="project">
+        <div class="text">
+          <h2>Call me maybe</h2>
+          <p>A language model with 0.6 billion parameters is small enough to run on a laptop and far too small to be trusted with JSON. So it never gets the chance to break it: at every step my decoder removes each token that would leave the valid path, and the model picks from what is left.</p>
+          <p class="meta">Python, Qwen3-0.6B, NumPy. 42 project.</p>
+          <p class="links"><a href="https://github.com/jasuoh/42-call-me-maybe">Code</a></p>
+        </div>
+        <figure class="decoder">
+          <figcaption>Be the model. Type a function name; only letters that can still lead to a real one work.</figcaption>
+          <output id="typed" aria-live="polite"></output>
+          <div id="keys" role="group" aria-label="Allowed letters"></div>
+          <ul id="names"></ul>
+          <button type="button" id="again">Start over</button>
+        </figure>
+      </article>
+
+      <section class="more" aria-labelledby="more">
+        <h2 id="more">Also on GitHub</h2>
+        <ul>
+          <li><a href="https://github.com/jasuoh/gh-issueflow">gh-issueflow</a><p>Pick an issue, get a branch, open the pull request and merge it without leaving lazygit. The project board follows along. Written in Go.</p></li>
+          <li><a href="https://github.com/jasuoh/42-rank-03-solutions">42-rank-03-solutions</a><p>My solutions to the Python exercises of Exam Rank 03.</p></li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="chapter end" data-theme="dawn" data-stage="end">
+      <div class="panel">
+        <h2>Say hello</h2>
+        <p>The easiest way to reach me is GitHub. If something in my projects is broken or could be better, open an issue there.</p>
+        <p class="links"><a href="https://github.com/jasuoh">github.com/jasuoh</a></p>
+        <p class="credits">City model: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Data source: LGL, <a href="https://www.lgl-bw.de">www.lgl-bw.de</a>, and Stadt Heilbronn, both <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, simplified.</p>
+      </div>
+    </footer>
+  </main>
+
+  <div class="clock" id="clock">
+    <label for="hour"><span id="time">08:00</span> <span id="sun"></span></label>
+    <input id="hour" type="range" min="5" max="24" step="0.05" value="8" aria-label="Time of day in the model">
+  </div>
+</body>
+</html>
