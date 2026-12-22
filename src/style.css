@@ -166,5 +166,8 @@ figcaption { color: var(--soft); font-size: 1rem; }
 @media print {
   :root { --bg: #fff !important; --ink: #000 !important; --soft: #444 !important; --line: #bbb !important; }
   html { background: #fff; } body { color: #000; font-size: 10.5pt; }
-  #city, .scrim, #air, .labels, .top, .clock, .skip, .chapter { display: none !important; }
+  #city, .scrim, #air, .labels, .top, .clock, .skip, form, .switch { display: none !important; }
+  .chapter, .chapter .panel { display: block; position: static; height: auto !important; min-height: 0; padding: 0; margin-bottom: 1.5rem; }
+  .work { display: block; padding: 0; } .project { margin-bottom: 1.5rem; }
+  .panel, .project { break-inside: avoid; }
 }
