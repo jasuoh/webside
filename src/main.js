@@ -63,6 +63,7 @@ function setClock(hour, dragging) {
   time.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
   const { elevation } = sunAt(hour);
   sunText.textContent = elevation > 0.5 ? `Sun ${Math.round(elevation)}° up` : 'Sun is down';
+  slider.setAttribute('aria-valuetext', `${time.textContent}, ${sunText.textContent}`);
   if (!dragging) slider.value = h < 5 ? h + 24 : h;
 }
 

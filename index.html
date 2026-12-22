@@ -12,6 +12,8 @@
   <meta property="og:image" content="https://jasuoh.github.io/webside/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#e1e6e8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://jasuoh.github.io/webside/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script type="module" src="/src/main.js"></script>
 </head>
@@ -31,15 +33,16 @@
 
   <main id="top">
     <section class="chapter hero" data-theme="morning" data-stage="hero">
-      <div class="panel">
+      <div class="panel"><div class="words">
         <h1>Jakob Wosylus</h1>
         <p class="lead">I study at 42 Heilbronn and write Python, C and some Go. Most of my projects are about things finding their way: people through a hot city, drones through a network, ghosts through a maze.</p>
         <p class="aside">This is Heilbronn on 15 July, built from open survey data. Scroll and the day goes by.</p>
-      </div>
+        <p class="links"><a href="#projects">See the projects</a></p>
+      </div></div>
     </section>
 
     <section class="chapter" id="projects" data-theme="day" data-stage="shade">
-      <div class="panel">
+      <div class="panel"><div class="words">
         <h2>The cooler way across town</h2>
         <p>At three on a July afternoon, the shortest walk from the station to Marktplatz is mostly in the sun. For the Green City Hackathon I built a pipeline that works out how much of every path in Heilbronn lies in shade, hour by hour, and finds the walk worth the detour.</p>
         <table class="routes">
@@ -51,11 +54,11 @@
         </table>
         <p class="meta">Python, OpenStreetMap, state 3D building models. October 2026.</p>
         <p class="links"><a href="https://github.com/jasuoh/test_maps">Code and method</a></p>
-      </div>
+      </div></div>
     </section>
 
     <section class="chapter" data-theme="evening" data-stage="flyin">
-      <div class="panel">
+      <div class="panel"><div class="words">
         <h2>Sixty drones, forty-three turns</h2>
         <p>In Fly-In, a fleet has to cross a network where every stop and every link only fits a few drones at once. My planner searches through space and time and reserves each drone's path before anyone takes off. On all ten maps of the 42 subject it needs the fewest turns possible.</p>
         <p>The flight above the roofs is its recorded output for a 9 × 6 grid from my own test set. Orange rings take two turns to enter.</p>
@@ -65,16 +68,16 @@
           <a href="https://github.com/jasuoh/42-fly-in">First version</a>
           <a href="https://github.com/jasuoh/fly-in-tester-and-visual-adapter">Tester for other students</a>
         </p>
-      </div>
+      </div></div>
     </section>
 
     <section class="chapter" data-theme="night" data-stage="pacman">
-      <div class="panel">
+      <div class="panel"><div class="words">
         <h2>Pac-Man takes the old town</h2>
         <p>A team project at 42: a full Pac-Man with ten levels, generated mazes and a high-score table. The ghosts find you with a breadth-first search. When they are scared, they run to whatever is farthest on foot, not in a straight line.</p>
         <p>Here the same rules run live on the streets around Marktplatz.</p>
         <p class="meta">Python, Pygame. The repository is private.</p>
-      </div>
+      </div></div>
     </section>
 
     <div class="work" data-theme="night" data-stage="work">
@@ -134,12 +137,12 @@
     </div>
 
     <footer class="chapter end" data-theme="dawn" data-stage="end">
-      <div class="panel">
+      <div class="panel"><div class="words">
         <h2>Say hello</h2>
         <p>The easiest way to reach me is GitHub. If something in my projects is broken or could be better, open an issue there.</p>
         <p class="links"><a href="https://github.com/jasuoh">github.com/jasuoh</a></p>
         <p class="credits">City model: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Data source: LGL, <a href="https://www.lgl-bw.de">www.lgl-bw.de</a>, and Stadt Heilbronn, both <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, simplified.</p>
-      </div>
+      </div></div>
     </footer>
   </main>
 

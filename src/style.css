@@ -40,21 +40,23 @@ button:hover:not(:disabled) { border-color: currentColor; }
 
 .top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px var(--gutter); font-weight: 600; background: linear-gradient(var(--bg) 65%, transparent); }
 .top nav { display: flex; gap: clamp(14px, 2vw, 30px); }
-.top a { color: var(--ink); text-decoration: none; }
-.top nav a { position: relative; padding: 4px 0; }
-.top nav a::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; }
+.top a { color: var(--ink); text-decoration: none; white-space: nowrap; }
+.top nav a { position: relative; padding: 10px 0; }
+.top nav a::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; }
 .top nav a:hover::after, .top nav a[aria-current]::after { transform: scaleX(1); }
 
 .chapter { height: 190vh; }
-.chapter .panel { position: sticky; top: 0; height: 100vh; width: min(100%, 31rem + var(--gutter)); padding: 80px 0 80px var(--gutter); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.1rem; }
+.chapter .panel { position: sticky; top: 0; height: 100vh; width: min(100%, 31rem + var(--gutter)); padding: 80px 0 80px var(--gutter); display: flex; flex-direction: column; justify-content: center; }
+.words { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
 .hero { height: 150vh; }
 .hero .panel { width: min(100%, 46rem + var(--gutter)); }
-.hero h1 { margin-left: -.04em; }
+.hero h1 { margin: 0 0 .08em -.04em; }
 @media (min-width: 861px) { .hero h1 { width: min-content; } }
 .lead { font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.45; max-width: 28rem; }
 .aside, .meta { color: var(--soft); max-width: 27rem; }
 .meta { font-size: 1rem; }
-.links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 600; }
+.links a { padding: .4rem 0; }
 
 .routes { border-collapse: collapse; width: 100%; max-width: 27rem; font-variant-numeric: tabular-nums; }
 .routes th, .routes td { text-align: left; padding: .5rem 0; border-bottom: 1px solid var(--line); }
@@ -87,7 +89,7 @@ figcaption { color: var(--soft); font-size: 1rem; }
 #typed.done { color: var(--link); }
 #keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; width: 100%; max-width: 34rem; }
 #keys button { padding: .65em 0; }
-#keys button:disabled { opacity: .22; cursor: not-allowed; }
+#keys button:disabled { opacity: .45; cursor: not-allowed; }
 #keys button:not(:disabled) { background: var(--link); color: #10182b; border-color: transparent; }
 #names { list-style: none; padding: 0; line-height: 1.7; }
 #names li { transition: opacity .3s; }
@@ -118,7 +120,9 @@ figcaption { color: var(--soft); font-size: 1rem; }
 @media screen and (max-width: 860px) {
   body { font-size: 1.0625rem; }
   .scrim { background: linear-gradient(transparent 30%, var(--bg) 50%); }
-  .chapter .panel { justify-content: flex-end; width: 100%; padding: 0 var(--gutter) 28px; gap: .7rem; height: 100svh; }
+  .chapter .panel { justify-content: flex-end; width: 100%; padding: 0; height: 100svh; }
+  /* long texts reach up over the model on short phones, so they bring their own ground */
+  .words { gap: .7rem; padding: 3rem var(--gutter) 28px; background: linear-gradient(transparent, var(--bg) 3rem calc(100% - 28px), transparent); }
   h1 { font-size: clamp(3.4rem, 17vw, 6rem); }
   .routes th, .routes td { padding: .3rem 0; }
   .clock { display: none; }
@@ -127,6 +131,10 @@ figcaption { color: var(--soft); font-size: 1rem; }
 @media (max-width: 860px) and (max-height: 740px) {
   .chapter .panel { font-size: 1rem; line-height: 1.42; }
   .chapter h2 { font-size: 2.1rem; }
+}
+@media (max-width: 380px) {
+  .top { font-size: 1rem; gap: 12px; }
+  .top nav { gap: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -137,6 +145,7 @@ figcaption { color: var(--soft); font-size: 1rem; }
   .top nav a::after { transition: transform .25s ease-out; }
 }
 
+@page { margin: 16mm; }
 @media print {
   :root { --bg: #fff !important; --ink: #000 !important; --soft: #444 !important; --line: #bbb !important; }
   html { background: #fff; } body { color: #000; font-size: 10.5pt; }

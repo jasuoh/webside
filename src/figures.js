@@ -9,9 +9,12 @@ const CAPTION = {
 export function gantt() {
   const box = document.getElementById('gantt'), caption = document.getElementById('gantt-caption');
   const buttons = document.querySelectorAll('[data-run]');
+  const narrow = matchMedia('(max-width: 560px)');
+  let shown = buttons[0].dataset.run;
   const draw = (name) => {
+    shown = name;
     const { bars, end } = runs[name], coders = Math.max(...bars.map((b) => b[0]));
-    const span = Math.max(...bars.map((b) => b[3]), end), left = 64, w = 760, row = 46;
+    const span = Math.max(...bars.map((b) => b[3]), end), left = 64, w = narrow.matches ? 380 : 760, row = 46; // a narrow drawing keeps the labels readable on phones
     const x = (t) => left + (t / span) * (w - left);
     const step = span > 1000 ? 400 : 100, marks = [];
     for (let t = 0; t <= span; t += step) marks.push(t);
@@ -27,7 +30,8 @@ export function gantt() {
     buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.run === name));
   };
   buttons.forEach((b) => b.addEventListener('click', () => draw(b.dataset.run)));
-  draw(buttons[0].dataset.run);
+  narrow.addEventListener('change', () => draw(shown));
+  draw(shown);
 }
 
 const NAMES = ['fn_add_numbers', 'fn_greet', 'fn_reverse_string', 'fn_get_square_root', 'fn_substitute_string_with_regex'];
@@ -35,10 +39,14 @@ const NAMES = ['fn_add_numbers', 'fn_greet', 'fn_reverse_string', 'fn_get_square
 export function decoder() {
   const typed = document.getElementById('typed'), keys = document.getElementById('keys'), list = document.getElementById('names');
   const figure = keys.closest('figure');
+  const again = document.getElementById('again');
   let prefix = 'fn_';
   const press = (letter) => {
     if (!NAMES.some((n) => n.startsWith(prefix + letter))) return;
+    const focused = keys.contains(document.activeElement);
     prefix += letter; draw();
+    // a disabled button drops the focus, and typing would stop working
+    if (focused && document.activeElement?.disabled !== false) (letters.find((b) => !b.disabled) ?? again).focus();
   };
   const letters = [...'abcdefghijklmnopqrstuvwxyz_'].map((letter) => {
     const b = document.createElement('button');
@@ -56,7 +64,7 @@ export function decoder() {
     list.innerHTML = NAMES.map((n) => alive.includes(n)
       ? `<li><b>${prefix}</b>${n.slice(prefix.length)}</li>` : `<li class="out">${n}</li>`).join('');
   }
-  document.getElementById('again').addEventListener('click', () => { prefix = 'fn_'; draw(); });
+  again.addEventListener('click', () => { prefix = 'fn_'; draw(); });
   figure.addEventListener('keydown', (e) => {
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /[a-z_]/.test(e.key)) press(e.key);
   });
