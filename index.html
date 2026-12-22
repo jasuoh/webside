@@ -113,17 +113,21 @@
 
       <article class="project">
         <div class="text">
-          <h2>Call me maybe</h2>
-          <p>A language model with 0.6 billion parameters is small enough to run on a laptop and far too small to be trusted with JSON. So it never gets the chance to break it: at every step my decoder removes each token that would leave the valid path, and the model picks from what is left.</p>
-          <p class="meta">Python, Qwen3-0.6B, NumPy. 42 project.</p>
-          <p class="links"><a href="https://github.com/jasuoh/42-call-me-maybe">Code</a></p>
+          <h2>RAG against the machine</h2>
+          <p>Ask a question about vLLM, a codebase of 1,941 files, and it looks up the passages that answer it, hands them to a small language model and names its sources. Everything runs on a laptop, without a graphics card.</p>
+          <p>Searching by keyword and searching by meaning miss different things. Merged, they put the right passage in the top five for 83 % of the questions about the docs and 67 % of those about the code.</p>
+          <p class="meta">Python, BM25, MiniLM embeddings, Qwen3-0.6B, FastAPI. 42 project.</p>
+          <p class="links"><a href="https://github.com/jasuoh/42-RAG-against-the-machine">Code and measurements</a></p>
         </div>
-        <figure class="decoder">
-          <figcaption>Be the model. Type a function name; only letters that can still lead to a real one work.</figcaption>
-          <output id="typed" aria-live="polite"></output>
-          <div id="keys" role="group" aria-label="Allowed letters"></div>
-          <ul id="names"></ul>
-          <button type="button" id="again">Start over</button>
+        <figure class="search">
+          <figcaption>The keyword half of the search, running in your browser on the text of this page.</figcaption>
+          <form id="ask" role="search">
+            <label for="question">Ask about my work</label>
+            <div><input id="question" type="search" maxlength="120" autocomplete="off" enterkeyhint="search"><button type="submit">Search</button></div>
+          </form>
+          <div id="examples" role="group" aria-label="Example questions"></div>
+          <p id="count" aria-live="polite"></p>
+          <ol id="hits"></ol>
         </figure>
       </article>
 

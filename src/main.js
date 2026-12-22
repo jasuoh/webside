@@ -1,10 +1,11 @@
 import './style.css';
-import { gantt, decoder } from './figures.js';
+import { gantt } from './figures.js';
+import { search } from './search.js';
 import { temperatureAt } from './weather.js';
 import { startMotes } from './motes.js';
 
 gantt();
-decoder();
+search();
 
 const root = document.documentElement, clock = document.getElementById('clock');
 const slider = document.getElementById('hour'), time = document.getElementById('time'), degrees = document.getElementById('degrees');
