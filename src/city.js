@@ -160,7 +160,7 @@ export function createCity(canvas, city, droneData) {
       ratio = Math.max(0.75, ratio * 0.82);
       resize();
     },
-    pacCentre: pacman.centre,
+    pacman,
     /** view: target x/z, distance, azimuth/tilt in degrees, weights per chapter. */
     render(view, dt) {
       light(view.hour);

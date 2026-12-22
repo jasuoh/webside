@@ -77,6 +77,17 @@
         <p>A team project at 42: a full Pac-Man with ten levels, generated mazes and a high-score table. The ghosts find you with a breadth-first search. When they are scared, they run to whatever is farthest on foot, not in a straight line.</p>
         <p>Here the same rules run live on the streets around Marktplatz.</p>
         <p class="meta">Python, Pygame. The repository is private.</p>
+        <div class="game" id="game" hidden>
+          <button type="button" id="play">Play it yourself</button>
+          <p id="score"></p>
+          <div id="pad" role="group" aria-label="Steer Pac-Man">
+            <button type="button" data-way="0,1" aria-label="Up">↑</button>
+            <button type="button" data-way="-1,0" aria-label="Left">←</button>
+            <button type="button" data-way="0,-1" aria-label="Down">↓</button>
+            <button type="button" data-way="1,0" aria-label="Right">→</button>
+          </div>
+          <p id="status" aria-live="polite"></p>
+        </div>
       </div></div>
     </section>
 

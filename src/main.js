@@ -3,6 +3,7 @@ import { gantt } from './figures.js';
 import { search } from './search.js';
 import { temperatureAt } from './weather.js';
 import { startMotes } from './motes.js';
+import { startGame } from './game.js';
 
 gantt();
 search();
@@ -87,6 +88,7 @@ async function start() {
   addEventListener('scroll', () => { override = null; }, { passive: true });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') swayTo = (e.clientX / innerWidth - 0.5) * 9; });
   addEventListener('resize', () => { city.resize(); dirty = true; });
+  const game = startGame(city.pacman, VIEWS.pacman.azimuth);
   root.classList.add('ready');
 
   function frame(t) {
@@ -95,6 +97,7 @@ async function start() {
     last = t;
     const { view, theme, stage } = wanted();
     if (stage !== shownStage) { shownStage = stage; setNav(stage); }
+    if (stage !== 'pacman') game.stop();
     setTheme(override === null ? theme : view.show < 0.5 ? theme : themeFor(override));
     if (override !== null) view.hour = override;
     const k = still.matches ? 1 : 1 - Math.exp(-real * 5);
@@ -105,7 +108,7 @@ async function start() {
       now[key] += gap * k; moving = true;
     }
     if (!still.matches && Math.abs(swayTo - sway) > 0.02) { sway += (swayTo - sway) * (1 - Math.exp(-real * 3)); moving = true; }
-    const animated = !still.matches && (now.drones > 0.25 || now.pacman > 0.02);
+    const animated = game.playing || (!still.matches && (now.drones > 0.25 || now.pacman > 0.02));
     if (!moving && !animated && !dirty) { lively = 0; return; } // nothing changed, nothing to draw
     dirty = false;
     canvas.style.opacity = now.show.toFixed(3);
@@ -113,7 +116,7 @@ async function start() {
     if (now.show < 0.01) { lively = 0; return; }
     if (++lively > 5) city.pace(real);
     setClock(now.hour, override !== null);
-    dirty = city.render({ ...now, azimuth: now.azimuth + (still.matches ? 0 : sway) }, still.matches ? 0 : dt);
+    dirty = city.render({ ...now, azimuth: now.azimuth + (still.matches ? 0 : sway) }, still.matches && !game.playing ? 0 : dt);
   }
   requestAnimationFrame(frame);
 }
