@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { along, lengths, toPoints } from './geometry.js';
 
-// Down the Neckar, past the experimenta and out at the northern edge: [x, z] in metres.
-const RIVER = [[20, 690], [89, 567], [142, 417], [172, 368], [212, 253], [209, 119], [75, -15], [-45, -164], [-194, -358], [-275, -470]];
+// Down the Neckar and past the experimenta, at least 8 m from the banks in `city.json`: [x, z] in metres.
+const RIVER = [[12, 680], [82, 564], [131, 452], [151, 380], [160, 364], [182, 336], [188, 324], [222, 204], [224, 180],
+  [222, 140], [215, 124], [180, 81], [156, 62], [134, 53], [116, 36], [78, -16], [58, -48], [44, -64],
+  [-44, -147], [-104, -196], [-141, -240], [-175, -276], [-189, -296], [-204, -324], [-235, -364], [-281, -444], [-288, -460]];
 const DASH = 55, JUMP = 0.8, TAME = 3;
 
 const DUCK = ['Quack.', 'Have you tried reading the error message?', 'Explain it to me. Slowly.', 'It works on my pond.',
