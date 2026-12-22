@@ -2,8 +2,8 @@
 
     python3 tools/build_data.py /path/to/jasuoh/test_maps
 
-Reads the GeoPackages of the shade-routing pipeline plus the recorded program
-output in tools/input/, writes src/data/*.json. Standard library only.
+Reads the GeoPackages of the shade-routing pipeline plus the water areas and the
+recorded program output in tools/input/, writes src/data/*.json. Standard library only.
 Coordinates: decimetres from the centre, x = east, y = north (EPSG:25832).
 """
 import json
@@ -15,10 +15,13 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+from route import routes
+
 HERE = Path(__file__).parent
 OUT = HERE.parent / "src" / "data"
-E0, N0, R = 515560.0, 5443235.0, 820.0
-PAC = (330.0, 90.0, 270.0)  # centre x, y and radius of the Pac-Man streets
+E0, N0, R = 515560.0, 5443635.0, 820.0
+MARKET, SCHOOL = (9.2186, 49.1427), (9.21575864, 49.1521068)  # lon, lat; the school is 42 Heilbronn
+PAC = (330.0, -310.0, 270.0)  # centre x, y and radius of the Pac-Man streets
 
 
 def wkb(blob):
@@ -209,27 +212,24 @@ def clip_disc(ring, r):
 
 def water():
     out = {"outer": [], "inner": []}
-    for path in sorted((HERE / "input").glob("water_*.json")):
-        els = json.loads(path.read_text())["elements"]
-        node = {e["id"]: utm(e["lon"], e["lat"]) for e in els if e["type"] == "node"}
-        way = {e["id"]: e["nodes"] for e in els if e["type"] == "way"}
-        rel = next(e for e in els if e["type"] == "relation")
-        for role in out:
-            parts = [list(way[m["ref"]]) for m in rel["members"]
-                     if m["role"] == role and m["ref"] in way]
-            while parts:
-                ring = parts.pop()
-                while ring[0] != ring[-1]:
-                    for i, p in enumerate(parts):
-                        if ring[-1] in (p[0], p[-1]):
-                            ring += (p if p[0] == ring[-1] else p[::-1])[1:]
-                            parts.pop(i)
-                            break
-                    else:
-                        break
-                ring = clip_disc([node[n] for n in ring[:-1]], R - 1)
-                if len(ring) > 2:
-                    out[role].append(dm(simplify_ring(ring + ring[:1], 0.8)))
+    for area in json.loads((HERE / "input" / "water.json").read_text())["areas"]:
+        for i, ring in enumerate(area["rings"]):
+            ring = clip_disc([utm(*p) for p in ring[:-1]], R - 1)
+            if len(ring) > 2:
+                out["inner" if i else "outer"].append(dm(simplify_ring(ring + ring[:1], 0.8)))
+    return out
+
+
+def walk(src):
+    """Marktplatz to 42 Heilbronn at 15 h, as one line per route."""
+    out = {}
+    for name, r in routes(src, wkb, utm(*MARKET), utm(*SCHOOL)).items():
+        pts = [r["lines"][0][0]]
+        for line in r["lines"]:
+            pts += (line if math.dist(line[0], pts[-1]) <= math.dist(line[-1], pts[-1]) else line[::-1])
+        print(name, round(r["length"]), "m,", f"{r['shade']:.1%} in shade")
+        out[name] = dm(simplify(pts, 0.4))
+    out["school"] = dm([utm(*SCHOOL)])
     return out
 
 
@@ -288,22 +288,17 @@ def main():
              for g, crown, h in sqlite3.connect(src / "trees.gpkg").execute(
                  "select geom, crown_d, height from trees")
              for _, (x, y) in wkb(g) if math.hypot(x, y) < R - 8]
-    routes = {}
-    for name, g in sqlite3.connect(src / "route_demo.gpkg").execute(
-            "select route, geom from route_demo"):
-        routes[name] = [dm(simplify(p, 0.4)) for _, p in wkb(g)]
     OUT.mkdir(parents=True, exist_ok=True)
     pac = pac_graph(graph)
     files = {"city": {"r": R, "buildings": houses, "streets": ways, "trees": trees,
-                      "water": water(), "routes": routes, "pac": pac},
+                      "water": water(), "routes": walk(src), "pac": pac},
              "drones": drones(), "codexion": codexion()}
     for name, data in files.items():
         path = OUT / f"{name}.json"
         path.write_text(json.dumps(data, separators=(",", ":")))
         print(name, f"{path.stat().st_size / 1024:.0f} KB")
     print(len(houses), "buildings,", sum(h[1] for h in houses), "gabled,", len(ways), "streets,",
-          len(trees), "trees, pac", pac["nodes"], "nodes", len(pac["edges"]), "edges, routes",
-          {k: len(v) for k, v in routes.items()}, "water",
+          len(trees), "trees, pac", pac["nodes"], "nodes", len(pac["edges"]), "edges, water",
           {k: [len(r) for r in v] for k, v in files["city"]["water"].items()},
           "drone turns", files["drones"]["turns"])
 

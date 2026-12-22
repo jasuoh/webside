@@ -43,17 +43,17 @@
 
     <section class="chapter" id="projects" data-theme="day" data-stage="shade">
       <div class="panel"><div class="words">
-        <h2>The cooler way across town</h2>
-        <p>At three on a July afternoon, the shortest walk from the station to Marktplatz is mostly in the sun. For the Green City Hackathon I built a pipeline that works out how much of every path in Heilbronn lies in shade, hour by hour, and finds the walk worth the detour.</p>
+        <h2>The cooler way to school</h2>
+        <p>At three on a July afternoon, the shortest walk from Marktplatz to 42 Heilbronn, my school, is mostly in the sun. At the Green City Hackathon, six of us built a route planner that finds the walk worth the detour. My shade pipeline tells it how much of every path in the city is out of the sun, hour by hour.</p>
         <table class="routes">
           <thead><tr><th scope="col">Route</th><th scope="col">Length</th><th scope="col">In shade</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><i class="key short"></i>Shortest</th><td>903 m</td><td>35 %</td></tr>
-            <tr><th scope="row"><i class="key shady"></i>Shadiest</th><td>1,058 m</td><td>67 %</td></tr>
+            <tr><th scope="row"><i class="key short"></i>Shortest</th><td>1,470 m</td><td>42 %</td></tr>
+            <tr><th scope="row"><i class="key shady"></i>Shadiest</th><td>1,561 m</td><td>57 %</td></tr>
           </tbody>
         </table>
-        <p class="meta">Python, OpenStreetMap, state 3D building models. October 2026.</p>
-        <p class="links"><a href="https://github.com/jasuoh/test_maps">Code and method</a></p>
+        <p class="meta">Python, React, OpenStreetMap, state 3D building models. Team project, October 2026.</p>
+        <p class="links"><a href="https://github.com/jasuoh/green_city_hackathon">Team repository</a><a href="https://github.com/jasuoh/test_maps">Shade pipeline</a></p>
       </div></div>
     </section>
 
@@ -140,14 +140,14 @@
         <h2>Say hello</h2>
         <p>The easiest way to reach me is GitHub. If something in my projects is broken or could be better, open an issue there.</p>
         <p class="links"><a href="https://github.com/jasuoh">github.com/jasuoh</a></p>
-        <p class="credits">City model: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Data source: LGL, <a href="https://www.lgl-bw.de">www.lgl-bw.de</a>, and Stadt Heilbronn, both <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, simplified.</p>
+        <p class="credits">City model: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Data source: LGL, <a href="https://www.lgl-bw.de">www.lgl-bw.de</a>, and Stadt Heilbronn, both <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, simplified. Temperatures: average July day, 2016 to 2025, from hourly readings at Schwäbisch Hall (NOAA), adjusted for altitude.</p>
       </div></div>
     </footer>
   </main>
 
   <div class="clock" id="clock">
-    <label for="hour"><span id="time">08:00</span> <span id="sun"></span></label>
-    <input id="hour" type="range" min="5" max="24" step="0.05" value="8" aria-label="Time of day in the model">
+    <label for="hour"><span id="time">08:00</span> <span id="degrees"></span></label>
+    <input id="hour" type="range" min="4" max="24" step="0.05" value="8" aria-label="Time of day in the model">
   </div>
 </body>
 </html>

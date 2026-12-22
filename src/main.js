@@ -1,25 +1,27 @@
 import './style.css';
 import { gantt, decoder } from './figures.js';
-import { sunAt } from './sun.js';
+import { temperatureAt } from './weather.js';
 import { startMotes } from './motes.js';
 
 gantt();
 decoder();
 
 const root = document.documentElement, clock = document.getElementById('clock');
-const slider = document.getElementById('hour'), time = document.getElementById('time'), sunText = document.getElementById('sun');
+const slider = document.getElementById('hour'), time = document.getElementById('time'), degrees = document.getElementById('degrees');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Camera and light per chapter. Hours above 24 are the next morning. */
 const VIEWS = {
   hero: { hour: 8, x: 0, z: 0, distance: 3350, azimuth: 24, tilt: 34, shift: 1, routes: 0, drones: 0, pacman: 0, show: 1 },
-  shade: { hour: 15, x: -20, z: 20, distance: 2150, azimuth: 0, tilt: 58, shift: 1, routes: 1, drones: 0, pacman: 0, show: 1 },
+  shade: { hour: 15, x: 270, z: -190, distance: 2780, azimuth: 0, tilt: 58, shift: 1, routes: 1, drones: 0, pacman: 0, show: 1 },
   flyin: { hour: 19.2, x: 0, z: 0, distance: 2950, azimuth: -62, tilt: 33, shift: 1, routes: 0, drones: 1, pacman: 0, show: 1 },
-  pacman: { hour: 23, x: 330, z: -90, distance: 1200, azimuth: -10, tilt: 62, shift: 1, routes: 0, drones: 0, pacman: 1, show: 1 },
+  pacman: { hour: 23, x: 330, z: 310, distance: 1200, azimuth: -10, tilt: 62, shift: 1, routes: 0, drones: 0, pacman: 1, show: 1 },
   work: { hour: 24, x: 200, z: 0, distance: 1900, azimuth: 0, tilt: 40, shift: 1, routes: 0, drones: 0, pacman: 0, show: 0 },
   end: { hour: 31, x: 0, z: 0, distance: 3000, azimuth: 60, tilt: 32, shift: 1, routes: 0, drones: 0, pacman: 0, show: 1 },
 };
+// on phones the route to 42 lies across the screen, above the text
+if (matchMedia('(max-width: 860px)').matches) Object.assign(VIEWS.shade, { azimuth: -84, distance: 3000 });
 const KEYS = Object.keys(VIEWS.hero);
 /** Differences too small to see, so the picture can come to rest. */
 const REST = { hour: 0.004, x: 0.2, z: 0.2, distance: 1, azimuth: 0.02, tilt: 0.02, shift: 0.002, routes: 0.002, drones: 0.002, pacman: 0.002, show: 0.002 };
@@ -61,10 +63,9 @@ function setTheme(theme) {
 function setClock(hour, dragging) {
   const h = ((hour % 24) + 24) % 24, minutes = Math.round((h * 60) / 5) * 5 % 1440;
   time.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-  const { elevation } = sunAt(hour);
-  sunText.textContent = elevation > 0.5 ? `Sun ${Math.round(elevation)}° up` : 'Sun is down';
-  slider.setAttribute('aria-valuetext', `${time.textContent}, ${sunText.textContent}`);
-  if (!dragging) slider.value = h < 5 ? h + 24 : h;
+  degrees.textContent = `usually ${Math.round(temperatureAt(hour))} °C`;
+  slider.setAttribute('aria-valuetext', `${time.textContent}, ${degrees.textContent}`);
+  if (!dragging) slider.value = h < 4 ? h + 24 : h;
 }
 
 // without WebGL the page still works, just without the model
@@ -115,7 +116,7 @@ async function start() {
   }
   requestAnimationFrame(frame);
 }
-const themeFor = (hour) => (hour < 10 ? 'morning' : hour < 17.8 ? 'day' : hour < 21.2 ? 'evening' : 'night');
+const themeFor = (hour) => (hour < 5.6 ? 'night' : hour < 6.8 ? 'dawn' : hour < 10 ? 'morning' : hour < 17.8 ? 'day' : hour < 21.2 ? 'evening' : 'night');
 
 start().catch((error) => {
   console.warn('3D model unavailable:', error);

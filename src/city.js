@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { housesGeometry, ribbons, flatShape, toPoints } from './geometry.js';
 import { createDrones } from './drones.js';
 import { createPacman } from './pacman.js';
+import { createAnimals } from './animals.js';
 import { sunAt } from './sun.js';
 
 const rad = THREE.MathUtils.degToRad;
@@ -12,6 +13,24 @@ const PAINT = {
   house: ['#ffffff', '#53618a'], ground: ['#d9dcda', '#26345c'], street: ['#f3f4f2', '#46568a'],
   water: ['#a9c3cc', '#101c40'], tree: ['#a5b79c', '#233650'],
 };
+
+/** A small label that keeps its size on screen and stands on its lower edge. */
+function sign(text) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = 128; c.height = 104;
+  g.fillStyle = '#172036';
+  g.beginPath(); g.roundRect(0, 0, 128, 80, 12); g.fill();
+  g.beginPath(); g.moveTo(50, 79); g.lineTo(64, 104); g.lineTo(78, 79); g.fill();
+  g.fillStyle = '#ffffff';
+  g.font = "600 60px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 64, 43);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, sizeAttenuation: false, depthTest: false, transparent: true }));
+  s.center.set(0.5, 0); s.scale.set(0.03, 0.0244, 1); s.renderOrder = 3;
+  return s;
+}
 
 export function createCity(canvas, city, droneData) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -68,9 +87,9 @@ export function createCity(canvas, city, droneData) {
   trees.castShadow = trees.receiveShadow = true;
   scene.add(trees);
 
-  // the two walking routes, drawn as the chapter opens
+  // the two walking routes to 42, drawn as the chapter opens
   const routes = [['shortest', '#e2661a', 5], ['shadiest', '#1c4f9c', 5.6]].map(([name, color, y]) => {
-    const g = ribbons([{ pts: toPoints(city.routes[name].flat()), width: 9 }], y);
+    const g = ribbons([{ pts: toPoints(city.routes[name]), width: 9 }], y);
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
     const ghost = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
       color, side: THREE.DoubleSide, transparent: true, opacity: 0.35, depthTest: false }));
@@ -78,8 +97,12 @@ export function createCity(canvas, city, droneData) {
     scene.add(mesh, ghost);
     return { mesh, ghost, total: g.index.count };
   });
+  const school = sign('42');
+  school.position.set(...toPoints(city.routes.school)[0].toSpliced(1, 0, 60));
+  scene.add(school);
   const drones = createDrones(droneData), pacman = createPacman(city.pac);
-  scene.add(drones.group, pacman.group);
+  const animals = createAnimals(city.buildings);
+  scene.add(drones.group, pacman.group, animals.group);
 
   const sun = new THREE.DirectionalLight('#ffffff', 3);
   sun.castShadow = true;
@@ -104,6 +127,7 @@ export function createCity(canvas, city, droneData) {
     sky.color.copy(skyDay).lerp(skyNight, dark);
     sky.intensity = lerp(evening ? 1.5 : 1.75, 1.6, dark);
     night.value = dark;
+    animals.update(hour, dark);
     for (const p of Object.values(paint)) p.material.color.copy(p.day).lerp(p.night, dark);
   }
 
@@ -152,6 +176,8 @@ export function createCity(canvas, city, droneData) {
         mesh.visible = ghost.visible = part > 0.001;
         mesh.geometry.setDrawRange(0, Math.floor((total * part) / 6) * 6);
       });
+      school.material.opacity = clamp(view.routes * 2 - 1, 0, 1);
+      school.visible = school.material.opacity > 0;
       drones.group.visible = view.drones > 0.25;
       drones.group.position.y = (1 - view.drones) * 420;
       if (drones.group.visible) drones.update(dt);
