@@ -60,9 +60,10 @@
     <section class="chapter" data-theme="evening" data-stage="flyin">
       <div class="panel"><div class="words">
         <h2>Sixty drones, forty-three turns</h2>
-        <p>In Fly-In, a fleet has to cross a network where every stop and every link only fits a few drones at once. My planner searches through space and time and reserves each drone's path before anyone takes off. On all ten maps of the 42 subject it needs the fewest turns possible.</p>
-        <p>The flight above the roofs is its recorded output for a 9 × 6 grid from my own test set. Orange rings take two turns to enter.</p>
-        <p class="meta">Python, space-time A*, Pygame. 42 project.</p>
+        <p>Sixty drones have to cross the city, and each ring on the way has room for only one to three of them. If all took the shortest way at once, they would jam. My planner books every drone a path before the first one takes off, so nobody gets in the way of anyone else.</p>
+        <p>The pink line is the way booked for one of them. <span class="keys">Click</span><span class="taps">Tap</span> another drone to see its plan. Orange rings take two turns to enter.</p>
+        <p id="turn"></p>
+        <p class="meta">Python, space-time A*, Pygame. 42 project “Fly-In”, replayed from my planner’s output.</p>
         <p class="links">
           <a href="https://github.com/jasuoh/42-flyin-bonus">Planner</a>
           <a href="https://github.com/jasuoh/42-fly-in">First version</a>
@@ -75,19 +76,9 @@
       <div class="panel"><div class="words">
         <h2>Pac-Man takes the old town</h2>
         <p>A team project at 42: a full Pac-Man with ten levels, generated mazes and a high-score table. The ghosts find you with a breadth-first search. When they are scared, they run to whatever is farthest on foot, not in a straight line.</p>
-        <p>Here the same rules run live on the streets around Marktplatz.</p>
+        <p>Here the same rules run live on the streets around Marktplatz. Drive him yourself: <span class="keys">press ← → or WASD, or click</span><span class="taps">tap</span> where he should go.</p>
         <p class="meta">Python, Pygame. The repository is private.</p>
-        <div class="game" id="game" hidden>
-          <button type="button" id="play">Play it yourself</button>
-          <p id="score"></p>
-          <div id="pad" role="group" aria-label="Steer Pac-Man">
-            <button type="button" data-way="0,1" aria-label="Up">↑</button>
-            <button type="button" data-way="-1,0" aria-label="Left">←</button>
-            <button type="button" data-way="0,-1" aria-label="Down">↓</button>
-            <button type="button" data-way="1,0" aria-label="Right">→</button>
-          </div>
-          <p id="status" aria-live="polite"></p>
-        </div>
+        <p id="score"></p>
       </div></div>
     </section>
 

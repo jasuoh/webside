@@ -15,7 +15,8 @@ npm run build    # static files in dist/
 | Texts, projects | `index.html` |
 | Colours, layout, print version | `src/style.css` |
 | Camera, time of day per chapter | `VIEWS` in `src/main.js` |
-| 3D model, drones, Pac-Man | `src/city.js`, `src/drones.js`, `src/pacman.js` (steering and score: `src/game.js`) |
+| 3D model, drones, Pac-Man, animals | `src/city.js`, `src/drones.js`, `src/pacman.js`, `src/animals.js` |
+| Clicks, keys, labels and speech bubbles in the model | `src/play.js` |
 | Particles in the air | `src/motes.js` |
 | Temperatures by hour | `src/weather.js` |
 

@@ -3,7 +3,6 @@ import { gantt } from './figures.js';
 import { search } from './search.js';
 import { temperatureAt } from './weather.js';
 import { startMotes } from './motes.js';
-import { startGame } from './game.js';
 
 gantt();
 search();
@@ -22,8 +21,11 @@ const VIEWS = {
   work: { hour: 24, x: 200, z: 0, distance: 1900, azimuth: 0, tilt: 40, shift: 1, routes: 0, drones: 0, pacman: 0, show: 0 },
   end: { hour: 31, x: 0, z: 0, distance: 3000, azimuth: 60, tilt: 32, shift: 1, routes: 0, drones: 0, pacman: 0, show: 1 },
 };
-// on phones the route to 42 lies across the screen, above the text
-if (matchMedia('(max-width: 860px)').matches) Object.assign(VIEWS.shade, { azimuth: -84, distance: 3000 });
+// on phones the ways to 42 and across the drone network lie across the screen, above the text
+if (matchMedia('(max-width: 860px)').matches) {
+  Object.assign(VIEWS.shade, { azimuth: -84, distance: 3000 });
+  Object.assign(VIEWS.flyin, { azimuth: -6, distance: 3250, tilt: 40, z: 60 });
+}
 const KEYS = Object.keys(VIEWS.hero);
 /** Differences too small to see, so the picture can come to rest. */
 const REST = { hour: 0.004, x: 0.2, z: 0.2, distance: 1, azimuth: 0.02, tilt: 0.02, shift: 0.002, routes: 0.002, drones: 0.002, pacman: 0.002, show: 0.002 };
@@ -78,8 +80,8 @@ if (!still.matches) startMotes(document.getElementById('air'));
 
 async function start() {
   const canvas = document.getElementById('city');
-  const [{ createCity }, { default: data }, { default: drones }] = await Promise.all([
-    import('./city.js'), import('./data/city.json'), import('./data/drones.json')]);
+  const [{ createCity }, { startPlay }, { default: data }, { default: drones }] = await Promise.all([
+    import('./city.js'), import('./play.js'), import('./data/city.json'), import('./data/drones.json')]);
   const city = createCity(canvas, data, drones);
   removeEventListener('scroll', plainScroll);
 
@@ -88,7 +90,7 @@ async function start() {
   addEventListener('scroll', () => { override = null; }, { passive: true });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') swayTo = (e.clientX / innerWidth - 0.5) * 9; });
   addEventListener('resize', () => { city.resize(); dirty = true; });
-  const game = startGame(city.pacman, VIEWS.pacman.azimuth);
+  const play = startPlay(city, VIEWS.pacman.azimuth, still);
   root.classList.add('ready');
 
   function frame(t) {
@@ -96,8 +98,7 @@ async function start() {
     const real = Math.min(0.5, (t - last) / 1000 || 0.016), dt = Math.min(0.05, real);
     last = t;
     const { view, theme, stage } = wanted();
-    if (stage !== shownStage) { shownStage = stage; setNav(stage); }
-    if (stage !== 'pacman') game.stop();
+    if (stage !== shownStage) { shownStage = stage; setNav(stage); play.setStage(stage); }
     setTheme(override === null ? theme : view.show < 0.5 ? theme : themeFor(override));
     if (override !== null) view.hour = override;
     const k = still.matches ? 1 : 1 - Math.exp(-real * 5);
@@ -108,7 +109,7 @@ async function start() {
       now[key] += gap * k; moving = true;
     }
     if (!still.matches && Math.abs(swayTo - sway) > 0.02) { sway += (swayTo - sway) * (1 - Math.exp(-real * 3)); moving = true; }
-    const animated = game.playing || (!still.matches && (now.drones > 0.25 || now.pacman > 0.02));
+    const animated = play.active || play.touched || (!still.matches && (now.drones > 0.25 || now.pacman > 0.02));
     if (!moving && !animated && !dirty) { lively = 0; return; } // nothing changed, nothing to draw
     dirty = false;
     canvas.style.opacity = now.show.toFixed(3);
@@ -116,7 +117,8 @@ async function start() {
     if (now.show < 0.01) { lively = 0; return; }
     if (++lively > 5) city.pace(real);
     setClock(now.hour, override !== null);
-    dirty = city.render({ ...now, azimuth: now.azimuth + (still.matches ? 0 : sway) }, still.matches && !game.playing ? 0 : dt);
+    dirty = city.render({ ...now, azimuth: now.azimuth + (still.matches ? 0 : sway) }, still.matches && !play.active ? 0 : dt);
+    play.frame(now);
   }
   requestAnimationFrame(frame);
 }

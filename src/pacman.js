@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { along, lengths, toPoints } from './geometry.js';
 
 const SIZE = 10, SPEED = 62, GHOST_SPEED = 50, FLEE_SPEED = 32, FRIGHT = 7, STEP = 15;
-// a visitor gets a calmer game: slower streets, and the ghosts set off one after another
-const PLAY_SPEED = 54, PLAY_GHOST = 34, PLAY_STAGGER = 3;
+// a visitor gets a calmer game, and Pac-Man goes his own way again after IDLE seconds without a move
+const PLAY_SPEED = 54, PLAY_GHOST = 34, PLAY_STAGGER = 3, IDLE = 12;
 const GHOSTS = ['#ff4b3e', '#ff9ed2', '#3fd0e0', '#ff9a2e'];
 
 /**
@@ -98,7 +98,7 @@ export function createPacman({ nodes, edges }) {
   };
 
   // the visitor's game: null while Pac-Man plays by himself
-  let game = null, want = null;
+  let game = null, want = null, goal = -1, tell = () => {};
   const pac = {};
   let fright = 0, clock = 0;
   const place = (mover, node) => { mover.edge = best(links[node], () => Math.random()); mover.d = 0; };
@@ -118,14 +118,19 @@ export function createPacman({ nodes, edges }) {
       return near + Math.random() * 0.1;
     });
   }
-  const tell = (event) => game.tell({ event, score: game.score, lives: game.lives });
-  const points = (n) => { if (game) { game.score += n; tell('score'); } };
+  const points = (n) => { if (game) { game.score += n; tell({ event: 'score', score: game.score }); } };
   const direction = (e) => {
     const [x, z] = along(e.pts, e.cum, Math.min(12, e.len)), [ax, az] = e.pts[0], l = Math.hypot(x - ax, z - az) || 1;
     return [(x - ax) / l, (z - az) / l];
   };
   /** Streets are crooked, so the one that points closest to the wanted way counts. Null: stop here. */
   function followPlayer(node) {
+    if (goal === node) goal = -1;
+    if (goal >= 0) {
+      const dist = distances(goal), e = best(links[node], (o) => dist[o.to]);
+      want = direction(e);
+      return e;
+    }
     const turn = along(pac.edge.pts, pac.edge.cum, pac.edge.len)[2], ahead = [Math.sin(turn), Math.cos(turn)];
     const open = links[node].filter((e) => e !== pac.edge.rev);
     for (const [x, z] of [want, ahead]) {
@@ -136,6 +141,13 @@ export function createPacman({ nodes, edges }) {
     }
     return null;
   }
+
+  const takeOver = () => {
+    game ??= { score: 0, round: 0, chain: 200 };
+    if (!game.score) points(0);
+    game.idle = 0;
+  };
+  const turnBack = () => { pac.d = pac.edge.len - pac.d; pac.edge = pac.edge.rev; };
 
   const advance = (mover, step, steer) => {
     mover.d += step;
@@ -153,28 +165,34 @@ export function createPacman({ nodes, edges }) {
   return {
     group,
     centre: mid,
-    /** Hand Pac-Man to the visitor. `tell` hears { event, score, lives }. */
-    play(tellVisitor) {
-      game = { score: 0, lives: 3, round: 0, tell: tellVisitor };
-      want = null; refill(); reset(); tell('ready');
-    },
-    stop() { game = null; want = null; },
-    /** Steer towards [x, z] on the map; the first call starts the round. */
-    steer(way) {
+    body,
+    get driven() { return !!game; },
+    /** `hear` gets { event, score }: score, caught, cleared or idle. */
+    listen(hear) { tell = hear; },
+    release() {
       if (!game) return;
-      const first = !want, { edge, d } = pac;
-      want = way;
-      if (first) {
-        pac.edge = best(links[home], (e) => -(direction(e)[0] * way[0] + direction(e)[1] * way[1]));
-        pac.d = 0;
-        return;
-      }
-      const turn = along(edge.pts, edge.cum, d)[2];
-      if (Math.sin(turn) * way[0] + Math.cos(turn) * way[1] < -0.5) { pac.edge = edge.rev; pac.d = edge.len - d; }
+      game = null; want = null; goal = -1;
+      tell({ event: 'idle' });
+    },
+    /** Steer towards [x, z] on the map. The first move takes Pac-Man over where he is. */
+    steer(way) {
+      takeOver();
+      want = way; goal = -1;
+      const turn = along(pac.edge.pts, pac.edge.cum, pac.d)[2];
+      if (Math.sin(turn) * way[0] + Math.cos(turn) * way[1] < -0.5) turnBack();
+    },
+    /** Send Pac-Man to the crossing nearest to [x, z]. */
+    goTo([x, z]) {
+      takeOver();
+      goal = where.reduce((b, p, i) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(where[b][0] - x, where[b][1] - z) ? i : b), 0);
+      const dist = distances(goal), { edge, d } = pac;
+      if (dist[edge.from] * 80 + d < dist[edge.to] * 80 + edge.len - d) turnBack();
+      want = [0, 0];
     },
     update(dt) {
       clock += dt;
-      if (game && !want) dt = 0; // the round waits for the first move
+      if (game && (game.idle += dt) > IDLE) this.release();
+      if (game && !want) dt = 0; // after a catch the round waits for the next move
       fright = Math.max(0, fright - dt);
       const [px, pz, heading] = advance(pac, (game ? PLAY_SPEED : SPEED) * dt, game ? followPlayer : steerPac);
       body.position.set(px, SIZE + 1, pz);
@@ -192,7 +210,7 @@ export function createPacman({ nodes, edges }) {
         if (pellets.some((p) => p.on)) drawDots();
         else {
           refill();
-          if (game) { game.round++; want = null; reset(); tell('cleared'); return; }
+          if (game) { game.round++; want = null; goal = -1; game.idle = 0; tell({ event: 'cleared', score: game.score }); reset(); return; }
         }
       }
 
@@ -213,10 +231,12 @@ export function createPacman({ nodes, edges }) {
         }
       }
       if (caught) {
+        if (game) {
+          tell({ event: 'caught', score: game.score });
+          Object.assign(game, { score: 0, round: 0, idle: 0 });
+          want = null; goal = -1;
+        }
         reset();
-        if (!game) return;
-        game.lives--; want = null;
-        if (game.lives) tell('caught'); else { tell('over'); game = null; }
       }
     },
   };

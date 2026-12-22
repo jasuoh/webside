@@ -140,13 +140,14 @@ export function createCity(canvas, city, droneData) {
     camera.aspect = width / height;
   }
   resize();
+  const spot = new THREE.Vector3(), spot2 = new THREE.Vector2(), ray = new THREE.Raycaster();
 
   // build every shader and buffer now, not in the middle of a scroll
   light(12);
   camera.position.set(0, 3000, 10);
   camera.lookAt(0, 0, 0);
   renderer.shadowMap.needsUpdate = true;
-  drones.update(0); pacman.update(0);
+  drones.update(0); pacman.update(0); animals.tick(0);
   renderer.render(scene, camera);
 
   return {
@@ -160,10 +161,22 @@ export function createCity(canvas, city, droneData) {
       ratio = Math.max(0.75, ratio * 0.82);
       resize();
     },
-    pacman,
+    pacman, animals, drones,
+    /** Where a point of the model is on screen: x and y in pixels, and whether it is in view. */
+    project(p) {
+      const q = spot.copy(p).project(camera);
+      return [(q.x + 1) / 2 * width, (1 - q.y) / 2 * height, Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05];
+    },
+    /** The place on the ground under a pixel, as [x, z]. */
+    ground(x, y) {
+      ray.setFromCamera(spot2.set((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
+      const t = -ray.ray.origin.y / ray.ray.direction.y;
+      return [ray.ray.origin.x + ray.ray.direction.x * t, ray.ray.origin.z + ray.ray.direction.z * t];
+    },
     /** view: target x/z, distance, azimuth/tilt in degrees, weights per chapter. */
     render(view, dt) {
       light(view.hour);
+      animals.tick(dt);
       const wide = width > 860;
       const dist = view.distance * (wide ? Math.max(1, 1.5 / camera.aspect) : 1.12 / Math.min(1, camera.aspect * 1.25));
       const a = rad(view.azimuth), t = rad(view.tilt);
